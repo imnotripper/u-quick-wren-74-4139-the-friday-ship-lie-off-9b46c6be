@@ -38,6 +38,12 @@ def self_check(entry: str) -> None:
         raise ValueError("entry must carry the fresh angle (judge criterion 4)")
     if "merge it" not in entry:
         raise ValueError("entry must end on the push-the-button punch")
+    # The only non-ASCII character is the em-dash: guards against smart-quote
+    # or dash drift if the line is ever retyped (gate counts chars, but the
+    # feed renders the line byte-for-byte, so stray non-ASCII would show).
+    non_ascii = sorted({ch for ch in entry if ord(ch) > 127})
+    if non_ascii != ["\u2014"]:
+        raise ValueError(f"entry has unexpected non-ASCII chars: {non_ascii!r}")
 
 
 def main() -> int:
